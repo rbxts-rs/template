@@ -1,11 +1,11 @@
 {
 	"bin": "rbxtsc",
-	"version": "0.1.6",
-	"config": "ed76a1a6951aedc2108dec712ed2693447ba305a02b4f7cf2ae16980037c5737",
+	"version": "0.1.7",
+	"config": "c3850ed83609024735a6ac7c8c5229590840a505481dc2dcc8e89b6fec345bd0",
 	"binaries": {
 		"x86_64-pc-windows-msvc": {
-			"url": "https://github.com/rbxts-rs/rbxts-rs/releases/download/v0.1.6/rbxts-rs-0.1.6-windows-x64.zip",
-			"sha256": "76b225d48afcb2390727e2b11f5e52672ab3bdd1380e9b61754229847ec46a4e"
+			"url": "https://github.com/rbxts-rs/rbxts-rs/releases/download/v0.1.7/rbxts-rs-0.1.7-windows-x64.zip",
+			"sha256": "0c03e2ff81c10fcac462e449f39b0f68b27db15e8316e0447bed11be9f19eade"
 		}
 	}
 }

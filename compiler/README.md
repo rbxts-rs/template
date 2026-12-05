@@ -36,7 +36,7 @@ passes the exit code through and forwards Ctrl+C and SIGTERM to it, waiting for 
    unzips it into `bin/<target triple>/` and stamps it. It prints one line:
 
    ```text
-   rbxtsc.mjs: downloaded rbxtsc 0.1.6 (x86_64-pc-windows-msvc) from https://github.com/rbxts-rs/rbxts-rs/releases/download/v0.1.6/rbxts-rs-0.1.6-windows-x64.zip, sha256 <sha256>
+   rbxtsc.mjs: downloaded rbxtsc 0.1.7 (x86_64-pc-windows-msvc) from https://github.com/rbxts-rs/rbxts-rs/releases/download/v0.1.7/rbxts-rs-0.1.7-windows-x64.zip, sha256 <sha256>
    ```
 
 2. **Build.** Otherwise the binary has to be built with Rust: the config changed (a plugin added, a version moved),
@@ -55,8 +55,20 @@ Explorer leave under `src/` are not part of it.
 
 ## Building with Rust
 
-Building needs [rustup](https://rustup.rs) (it brings `cargo`); without it the launcher says so and exits. rustup
-installs the Rust version `rust-toolchain.toml` names by itself. The launcher then runs
+Releases ship a prebuilt binary for Windows x64 only, so on Linux and macOS (and Windows on Arm) the launcher builds
+the compiler with Rust; `RBXTSC_BUILD=1` or `--build` does it without asking, as in CI. A build needs:
+
+- [rustup](https://rustup.rs) (it brings `cargo`); without it the launcher says so and exits. rustup installs the
+  Rust version `rust-toolchain.toml` names by itself.
+- A C and C++ compiler, for Luau and the allocator (mimalloc), and on Linux and macOS [CMake](https://cmake.org),
+  as `cmake` on the PATH, which builds mimalloc there:
+  - **Windows:** Visual Studio or its Build Tools with "Desktop development with C++" (rustup's installer offers
+    them). No CMake: mimalloc builds without it on Windows.
+  - **Linux:** `cmake` and `build-essential` (Debian, Ubuntu), `cmake gcc-c++` (Fedora), or the distribution's
+    equivalents.
+  - **macOS:** the Xcode Command Line Tools (`xcode-select --install`) and CMake (`brew install cmake`).
+
+The launcher then runs
 
 ```sh
 cargo build --release --locked --target-dir <OS temp>/rbxtsc-build-<hash prefix>-<launcher process id>
@@ -111,7 +123,7 @@ Versions are exact everywhere: `rbxts_cli` and each plugin by git tag (or rev), 
 	"version": "0.1.4",
 	"config": "<config hash>",
 	"binaries": {
-		"x86_64-pc-windows-msvc": { "url": "https://github.com/…/rbxts-rs-0.1.6-windows-x64.zip", "sha256": "<sha256 of the zip>" }
+		"x86_64-pc-windows-msvc": { "url": "https://github.com/…/rbxts-rs-0.1.7-windows-x64.zip", "sha256": "<sha256 of the zip>" }
 	}
 }
 ```

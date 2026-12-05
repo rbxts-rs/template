@@ -284,8 +284,8 @@ function why(s) {
 	return lines;
 }
 
-function hasCommand(cmd) {
-	const r = spawnSync(cmd, ["--version"], { stdio: "ignore", env: buildEnv() });
+function hasCommand(cmd, cwd = undefined) {
+	const r = spawnSync(cmd, ["--version"], { cwd, stdio: "ignore", env: buildEnv() });
 	return !r.error && r.status === 0;
 }
 
@@ -415,17 +415,25 @@ function runCargo(args, options) {
 
 /** Builds the binary with Rust: true when built, false when not, or `{ signal }` when a signal stopped the build. */
 async function build(s) {
-	if (!hasCommand("cargo") || !hasCommand("rustup")) {
+	const toolchainFile = path.join(path.relative(process.cwd(), s.dir), "rust-toolchain.toml");
+	if (!hasCommand("rustup")) {
 		say(`${NAME}: building needs Rust (cargo and rustup), which was not found.`);
 		say("  Install rustup from https://rustup.rs, open a new terminal, and run this again. rustup then installs the");
-		say(`  Rust version ${path.join(path.relative(process.cwd(), s.dir), "rust-toolchain.toml")} names by itself.`);
+		say(`  Rust version ${toolchainFile} names by itself.`);
 		return false;
 	}
 	const env = buildEnv();
 	const cwd = s.dir;
 	// rustup installs the toolchain of rust-toolchain.toml if it is missing (older rustup versions do it on the
-	// first cargo command instead), without updating rustup itself
+	// first cargo command instead), without updating rustup itself. cargo is checked only after that, and in this
+	// folder: with no default toolchain (a package manager's rustup, `--default-toolchain none`) cargo runs only where
+	// a rust-toolchain.toml picks one.
 	spawnSync("rustup", ["toolchain", "install", "--no-self-update"], { cwd, env, stdio: ["ignore", "ignore", "inherit"] });
+	if (!hasCommand("cargo", cwd)) {
+		say(`${NAME}: rustup is installed, but cargo does not run with the Rust version ${toolchainFile} names.`);
+		say(`  Run \`rustup toolchain install\` in ${path.relative(process.cwd(), s.dir) || "."} to see why, then run this again.`);
+		return false;
+	}
 	const metadataArgs = ["metadata", "--format-version", "1", "--manifest-path", path.join(cwd, "Cargo.toml")];
 	let locked = true;
 	let meta = spawnSync("cargo", [...metadataArgs, "--locked"], { cwd, env, encoding: "utf8", maxBuffer: 1 << 28 });
